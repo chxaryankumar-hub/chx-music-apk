@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090b10" />
+  <title>CHX Music — Liquid Glass</title>
+  <style>
+    :root {
+      --bg: #07090f;
+      --glass: rgba(255, 255, 255, 0.08);
+      --glass-strong: rgba(255, 255, 255, 0.14);
+      --border: rgba(255, 255, 255, 0.18);
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }
+
+    body {
+      background: radial-gradient(circle at 15% 15%, #1e1b4b 0%, transparent 45%),
+                  radial-gradient(circle at 85% 20%, #0c4a6e 0%, transparent 45%),
+                  radial-gradient(circle at 50% 90%, #1e293b 0%, #07090f 70%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 130px;
+    }
+
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    #auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 390px;
+      border-radius: 28px;
+      padding: 28px 24px;
+      text-align: center;
+    }
+
+    .logo-pill {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04070d;
+      margin-bottom: 12px;
+    }
+
+    .auth-card h1 { font-size: 26px; margin-bottom: 6px; }
+    .auth-card p { color: var(--muted); font-size: 13px; margin-bottom: 22px; }
+
+    .input-box {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 15px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .input-box:focus { border-color: var(--accent); }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 16px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #050811;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-primary:active { transform: scale(0.98); }
+
+    #app-screen { display: none; max-width: 680px; margin: 0 auto; padding: 16px; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-radius: 22px;
+      margin-bottom: 16px;
+    }
+
+    .brand { font-size: 19px; font-weight: 800; letter-spacing: 0.4px; }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      padding: 8px;
+      border-radius: 20px;
+      margin-bottom: 18px;
+    }
+
+    .search-bar input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .search-bar button {
+      padding: 10px 18px;
+      border-radius: 14px;
+      border: none;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #050811;
+      cursor: pointer;
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      white-space: nowrap;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--glass);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .track-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .track-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border-radius: 18px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .track-item:hover, .track-item.active {
+      background: var(--glass-strong);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .track-item img {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #1e293b;
+    }
+
+    .track-meta { flex: 1; min-width: 0; }
+    .track-title {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 3px;
+    }
+    .track-artist {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-dock {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      max-width: 656px;
+      margin: 0 auto;
+      border-radius: 24px;
+      padding: 12px 14px;
+      z-index: 50;
+      display: none;
+    }
+
+    .player-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .player-top img {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      object-fit: cover;
+    }
+
+    .controls { display: flex; align-items: center; gap: 8px; }
+
+    .ctrl-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ctrl-btn.play {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #050811;
+      border: none;
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .progress-wrap input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      height: 4px;
+    }
+
+    .status-msg {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 24px 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <section id="auth-screen">
+    <div class="auth-card glass">
+      <div class="logo-pill">CHX MUSIC</div>
+      <h1>Welcome Back</h1>
+      <p>Sign in to unlock full stream & background playback</p>
+      <input id="email" class="input-box" type="email" placeholder="Email" />
+      <input id="password" class="input-box" type="password" placeholder="Password" />
+      <button class="btn-primary" onclick="handleLogin()">Login</button>
+      <div id="auth-error" style="color:#fda4af;font-size:12px;margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <main id="app-screen">
+    <header class="topbar glass">
+      <div class="brand">CHX Music</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span id="api-badge" class="badge">YT API Live</span>
+        <button onclick="logout()" style="background:none;border:none;color:#94a3b8;font-size:12px;cursor:pointer;">Logout</button>
+      </div>
+    </header>
+
+    <div class="search-bar glass">
+      <input id="search-input" type="text" placeholder="Search songs, bhajans, artists..." onkeydown="if(event.key==='Enter') searchSongs()" />
+      <button onclick="searchSongs()">Search</button>
+    </div>
+
+    <div class="chips">
+      <div class="chip" onclick="quickSearch('Trending Hindi Songs')">Trending</div>
+      <div class="chip" onclick="quickSearch('Hanuman Chalisa')">Hanuman Chalisa</div>
+      <div class="chip" onclick="quickSearch('Arijit Singh Hits')">Arijit Singh</div>
+      <div class="chip" onclick="quickSearch('Lofi Chill Beats')">Lofi Chill</div>
+      <div class="chip" onclick="quickSearch('Bhojpuri Hit Songs')">Bhojpuri</div>
+    </div>
+
+    <div id="results" class="track-list">
+      <div class="status-msg">Loading tracks...</div>
+    </div>
+  </main>
+
+  <div id="player-dock" class="player-dock glass">
+    <div class="player-top">
+      <img id="p-art" src="" alt="" />
+      <div class="track-meta">
+        <div id="p-title" class="track-title">Select a track</div>
+        <div id="p-artist" class="track-artist">CHX Music</div>
+      </div>
+      <div class="controls">
+        <button class="ctrl-btn" onclick="prevTrack()">⏮</button>
+        <button id="play-btn" class="ctrl-btn play" onclick="togglePlay()">▶</button>
+        <button class="ctrl-btn" onclick="nextTrack()">⏭</button>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <span id="cur-time">0:00</span>
+      <input id="seek-bar" type="range" min="0" max="100" value="0" oninput="seekAudio(this.value)" />
+      <span id="dur-time">0:00</span>
+    </div>
+  </div>
+
+  <audio id="audio-player" preload="auto" playsinline></audio>
+
+  <script>
+    const API_BASE = "https://chx-music-api-iota.vercel.app";
+    const audio = document.getElementById("audio-player");
+    let queue = [];
+    let currentIndex = -1;
+
+    window.addEventListener("DOMContentLoaded", () => {
+      if (localStorage.getItem("chx_logged_in") === "1") {
+        openApp();
+      }
+    });
+
+    function notifyNative(track, isPlaying) {
+      if (!track) return;
+      if (window.AndroidMusic) {
+        window.AndroidMusic.updateNotification(track.title, track.artist || "CHX Music", isPlaying);
+      }
+    }
+
+    async function handleLogin() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const errEl = document.getElementById("auth-error");
+      errEl.textContent = "Checking...";
+
+      try {
+        const res = await fetch(`${API_BASE}/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+        if (!res.ok) throw new Error("Invalid email or password");
+        localStorage.setItem("chx_logged_in", "1");
+        errEl.textContent = "";
+        openApp();
+      } catch (e) {
+        errEl.textContent = e.message || "Login failed";
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem("chx_logged_in");
+      audio.pause();
+      location.reload();
+    }
+
+    function openApp() {
+      document.getElementById("auth-screen").style.display = "none";
+      document.getElementById("app-screen").style.display = "block";
+      quickSearch("Hanuman Chalisa");
+    }
+
+    function quickSearch(q) {
+      document.getElementById("search-input").value = q;
+      searchSongs();
+    }
+
+    async function searchSongs() {
+      const q = document.getElementById("search-input").value.trim();
+      if (!q) return;
+      const list = document.getElementById("results");
+      list.innerHTML = `<div class="status-msg">Searching "${q}"...</div>`;
+
+      try {
+        const res = await fetch(`${API_BASE}/search?q=${encodeURIComponent(q)}`);
+        const data = await res.json();
+        queue = data.items || [];
+
+        if (!queue.length) {
+          list.innerHTML = `<div class="status-msg">No songs found.</div>`;
+          return;
+        }
+
+        list.innerHTML = queue.map((item, idx) => `
+          <div class="track-item glass ${idx === currentIndex ? 'active' : ''}" onclick="playTrack(${idx})">
+            <img src="${item.art}" alt="" loading="lazy" />
+            <div class="track-meta">
+              <div class="track-title">${escapeHtml(item.title)}</div>
+              <div class="track-artist">${escapeHtml(item.artist || "YouTube Music")}</div>
+            </div>
+            <div style="font-size:18px;color:#38bdf8;">▶</div>
+          </div>
+        `).join("");
+      } catch (e) {
+        list.innerHTML = `<div class="status-msg">API error. Check connection.</div>`;
+      }
+    }
+
+    async function playTrack(idx) {
+      const track = queue[idx];
+      if (!track) return;
+      currentIndex = idx;
+
+      document.getElementById("player-dock").style.display = "block";
+      document.getElementById("p-art").src = track.art;
+      document.getElementById("p-title").textContent = track.title;
+      document.getElementById("p-artist").textContent = "Loading stream...";
+      document.getElementById("play-btn").textContent = "⏳";
+
+      document.querySelectorAll(".track-item").forEach((el, i) => {
+        el.classList.toggle("active", i === idx);
+      });
+
+      try {
+        const res = await fetch(`${API_BASE}/stream?video_id=${encodeURIComponent(track.id)}`);
+        const data = await res.json();
+        if (!data.stream_url) throw new Error("Stream unavailable");
+
+        audio.src = data.stream_url;
+        await audio.play();
+
+        document.getElementById("p-artist").textContent = track.artist || "CHX Music";
+        document.getElementById("play-btn").textContent = "⏸";
+        setupMediaSession(track);
+        notifyNative(track, true);
+      } catch (err) {
+        document.getElementById("p-artist").textContent = "Stream error — check /stream backend";
+        document.getElementById("play-btn").textContent = "▶";
+      }
+    }
+
+    function togglePlay() {
+      if (!audio.src) return;
+      const track = queue[currentIndex];
+      if (audio.paused) {
+        audio.play();
+        document.getElementById("play-btn").textContent = "⏸";
+        if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing";
+        notifyNative(track, true);
+      } else {
+        audio.pause();
+        document.getElementById("play-btn").textContent = "▶";
+        if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused";
+        notifyNative(track, false);
+      }
+    }
+
+    function prevTrack() {
+      if (currentIndex > 0) playTrack(currentIndex - 1);
+    }
+
+    function nextTrack() {
+      if (currentIndex < queue.length - 1) playTrack(currentIndex + 1);
+    }
+
+    function setupMediaSession(track) {
+      if (!("mediaSession" in navigator)) return;
+
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: track.title,
+        artist: track.artist || "CHX Music",
+        album: "CHX Music",
+        artwork: [
+          { src: track.art, sizes: "96x96", type: "image/jpeg" },
+          { src: track.art, sizes: "256x256", type: "image/jpeg" },
+          { src: track.art, sizes: "512x512", type: "image/jpeg" }
+        ]
+      });
+
+      navigator.mediaSession.playbackState = "playing";
+
+      navigator.mediaSession.setActionHandler("play", () => {
+        audio.play();
+        document.getElementById("play-btn").textContent = "⏸";
+        navigator.mediaSession.playbackState = "playing";
+        notifyNative(track, true);
+      });
+
+      navigator.mediaSession.setActionHandler("pause", () => {
+        audio.pause();
+        document.getElementById("play-btn").textContent = "▶";
+        navigator.mediaSession.playbackState = "paused";
+        notifyNative(track, false);
+      });
+
+      navigator.mediaSession.setActionHandler("previoustrack", prevTrack);
+      navigator.mediaSession.setActionHandler("nexttrack", nextTrack);
+
+      navigator.mediaSession.setActionHandler("seekto", (d) => {
+        if (d.seekTime != null && !isNaN(audio.duration)) {
+          audio.currentTime = d.seekTime;
+        }
+      });
+    }
+
+    audio.addEventListener("timeupdate", () => {
+      if (!audio.duration) return;
+      const pct = (audio.currentTime / audio.duration) * 100;
+      document.getElementById("seek-bar").value = pct;
+      document.getElementById("cur-time").textContent = formatTime(audio.currentTime);
+      document.getElementById("dur-time").textContent = formatTime(audio.duration);
+    });
+
+    audio.addEventListener("ended", () => {
+      nextTrack();
+    });
+
+    function seekAudio(pct) {
+      if (!audio.duration) return;
+      audio.currentTime = (pct / 100) * audio.duration;
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60).toString().padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+  </script>
+</body>
+</html>
